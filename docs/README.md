@@ -24,8 +24,8 @@ Next.js 16 (App Router), TypeScript, MySQL, Prisma 7, Tailwind CSS, Zod, bcryptj
 
 | Nama | NIM | Peran |
 | --- | --- | --- |
-| [Regie] | [NIM] | Fondasi, auth, profil, reputasi, deployment |
-| [Anggota 2] | [NIM] | Pertanyaan, pencarian, Markdown |
+| [Regie] | [2406031] | Fondasi, auth, profil, reputasi, deployment |
+| [Rahmat Apandi] | [2406006] | Pertanyaan, pencarian, Markdown |
 | [Anggota 3] | [NIM] | Jawaban, vote, tag, moderasi |
 
 ## Prasyarat
