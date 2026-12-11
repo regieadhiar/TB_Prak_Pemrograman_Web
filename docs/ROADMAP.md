@@ -8,9 +8,9 @@ Setiap anggota memegang modul utuh (database, server, dan tampilan), sehingga se
 
 | Anggota | Modul | Halaman |
 | --- | --- | --- |
-| Anggota 1 (Regie) | Fondasi, database, autentikasi, profil, reputasi, deployment | Login, Register, Profil |
-| Anggota 2 | Pertanyaan, pencarian, filter, paginasi, Markdown | Beranda, Form Ajukan, Edit |
-| Anggota 3 | Jawaban, upvote, jawaban diterima, tag, moderasi, kelola pengguna | Detail (bagian jawaban), Panel Moderasi |
+| Regie Adhia Rozabbissalam | Fondasi, database, autentikasi, profil, reputasi, deployment | Login, Register, Profil |
+| Rahmat Apandi | Pertanyaan, pencarian, filter, paginasi, Markdown | Beranda, Form Ajukan, Edit |
+| Adit Ahmad Setiadi | Jawaban, upvote, jawaban diterima, tag, moderasi, kelola pengguna | Detail (bagian jawaban), Panel Moderasi |
 
 Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 membuat komponen jawaban dan tombol vote.
 
