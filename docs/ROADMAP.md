@@ -27,8 +27,8 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 
 ### Anggota 1 (Regie)
 
-- [✓] Buat repo GitHub dan undang anggota
-- [✓] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
+- [x] Buat repo GitHub dan undang anggota
+- [x] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
 - [ ] Register, login, logout, session, guard
 - [ ] Halaman Profil Kontributor dan perhitungan reputasi
 - [ ] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
@@ -117,9 +117,9 @@ Vercel tidak bisa mengakses MySQL di Laragon atau XAMPP laptop. Ganti atau hapus
 
 ## 8. Syarat pengumpulan
 
-- [✓] Repo GitHub aktif
-- [✓] Folder `prisma/migrations` dan file `database/schema.sql` ikut di-commit
-- [✓] README berisi anggota, cara instalasi, dan akun demo
+- [x] Repo GitHub aktif
+- [x] Folder `prisma/migrations` dan file `database/schema.sql` ikut di-commit
+- [x] README berisi anggota, cara instalasi, dan akun demo
 - [ ] Demo aplikasi (video atau presentasi)
 - [ ] Tautan deployment
 
