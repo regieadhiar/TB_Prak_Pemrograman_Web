@@ -26,7 +26,7 @@ Next.js 16 (App Router), TypeScript, MySQL, Prisma 7, Tailwind CSS, Zod, bcryptj
 | --- | --- | --- |
 | Regie Adhia Rozabbissalam | 2406031 | Fondasi, auth, profil, reputasi, deployment |
 | Rahmat Apandi | 2406006 | Pertanyaan, pencarian, Markdown |
-| Adit Ahmad Setiadi | [NIM] | Jawaban, vote, tag, moderasi |
+| Adit Ahmad Setiadi | 2406105 | Jawaban, vote, tag, moderasi |
 
 ## Prasyarat
 

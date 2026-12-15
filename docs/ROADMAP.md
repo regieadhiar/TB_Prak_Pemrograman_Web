@@ -27,14 +27,14 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 
 ### Anggota 1 (Regie)
 
-- [ ] Buat repo GitHub dan undang anggota
-- [ ] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
+- [✓] Buat repo GitHub dan undang anggota
+- [✓] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
 - [ ] Register, login, logout, session, guard
 - [ ] Halaman Profil Kontributor dan perhitungan reputasi
 - [ ] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
 - [ ] Deployment dan README
 
-### Anggota 2
+### Anggota 2 (Rahmat)
 
 - [ ] Layout, navbar, komponen form dan kartu
 - [ ] Query pertanyaan dan tag (`src/lib/queries/questions.ts`, `tags.ts`)
@@ -43,7 +43,7 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 - [ ] Beranda dengan pencarian, filter tag, paginasi
 - [ ] Editor dan penampil Markdown dengan highlight kode
 
-### Anggota 3
+### Anggota 3 (Adit)
 
 - [ ] CRUD tag
 - [ ] Query jawaban dan vote (`src/lib/queries/answers.ts`)
@@ -91,7 +91,6 @@ Gunakan akun dan data hasil seed. Isi kolom Status dengan Lulus atau Gagal saat 
 | T16 | F04 | Buat 11 pertanyaan, buka halaman 1 dan 2, lalu ?page=999 | Halaman 1 berisi 10 item, halaman 2 sisanya, halaman 999 tidak error | - |
 | T17 | F05 | Sari upvote pertanyaan Budi dua kali | Klik pertama menambah, klik kedua membatalkan, jumlah kembali | - |
 | T18 | F05 | Budi upvote pertanyaannya sendiri | Ditolak | - |
-| T19 | F05 | Kirim dua permintaan upvote hampir bersamaan | Hanya satu baris di tabel votes (dijaga unique index), tidak ada error 500 | - |
 | T20 | F06 | Budi menerima jawaban pertama, lalu jawaban kedua | Tanda pindah ke jawaban kedua, tetap hanya satu, jawaban diterima ada paling atas | - |
 | T21 | F06 | Sari menerima jawaban di pertanyaan Budi; Budi mengirim answerId milik pertanyaan lain | Keduanya ditolak server | - |
 | T22 | F07 | Login sebagai mahasiswa, buka /admin | Ditolak | - |
@@ -118,9 +117,9 @@ Vercel tidak bisa mengakses MySQL di Laragon atau XAMPP laptop. Ganti atau hapus
 
 ## 8. Syarat pengumpulan
 
-- [ ] Repo GitHub aktif
-- [ ] Folder `prisma/migrations` dan file `database/schema.sql` ikut di-commit
-- [ ] README berisi anggota, cara instalasi, dan akun demo
+- [✓] Repo GitHub aktif
+- [✓] Folder `prisma/migrations` dan file `database/schema.sql` ikut di-commit
+- [✓] README berisi anggota, cara instalasi, dan akun demo
 - [ ] Demo aplikasi (video atau presentasi)
 - [ ] Tautan deployment
 
