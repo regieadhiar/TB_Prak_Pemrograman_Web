@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  MAHASISWA
+  ADMIN
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String     @db.VarChar(100)
+  email        String     @unique @db.VarChar(150)
+  passwordHash String     @map("password_hash")
+  role         Role       @default(MAHASISWA)
+  bio          String?    @db.VarChar(255)
+  createdAt    DateTime   @default(now()) @map("created_at")
+  questions    Question[]
+  answers      Answer[]
+  votes        Vote[]
+
+  @@map("users")
+}
+
+model Tag {
+  id          Int           @id @default(autoincrement())
+  name        String        @unique @db.VarChar(80)
+  slug        String        @unique @db.VarChar(90)
+  description String?       @db.VarChar(255)
+  questions   QuestionTag[]
+
+  @@map("tags")
+}
+
+model Question {
+  id               Int           @id @default(autoincrement())
+  title            String        @db.VarChar(200)
+  body             String        @db.Text
+  authorId         Int           @map("author_id")
+  acceptedAnswerId Int?          @unique @map("accepted_answer_id")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  author           User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  acceptedAnswer   Answer?       @relation("Accepted", fields: [acceptedAnswerId], references: [id], onDelete: SetNull)
+  answers          Answer[]      @relation("QuestionAnswers")
+  tags             QuestionTag[]
+  votes            Vote[]
+
+  @@index([createdAt])
+  @@map("questions")
+}
+
+model QuestionTag {
+  questionId Int      @map("question_id")
+  tagId      Int      @map("tag_id")
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([questionId, tagId])
+  @@map("question_tags")
+}
+
+model Answer {
+  id          Int       @id @default(autoincrement())
+  body        String    @db.Text
+  questionId  Int       @map("question_id")
+  authorId    Int       @map("author_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  question    Question  @relation("QuestionAnswers", fields: [questionId], references: [id], onDelete: Cascade)
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  acceptedFor Question? @relation("Accepted")
+  votes       Vote[]
+
+  @@map("answers")
+}
+
+model Vote {
+  id         Int       @id @default(autoincrement())
+  userId     Int       @map("user_id")
+  questionId Int?      @map("question_id")
+  answerId   Int?      @map("answer_id")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question? @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer     Answer?   @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@unique([userId, answerId])
+  @@map("votes")
+}
