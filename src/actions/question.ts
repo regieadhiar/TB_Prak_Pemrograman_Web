@@ -52,7 +52,15 @@ export async function updateQuestion(_prev: FormState, formData: FormData): Prom
 
 export async function deleteQuestion(questionId: number): Promise<FormState> {
   const user = await requireUser();
-  const q = await prisma.question.findUnique({ where: { id: questionId }, select: { authorId: true } });
+
+  if (!Number.isInteger(questionId) || questionId <= 0) {
+    return { ok: false, message: "ID pertanyaan tidak valid" };
+  }
+
+  const q = await prisma.question.findUnique({
+    where: { id: questionId },
+    select: { authorId: true },
+  });
   if (!q) return { ok: false, message: "Pertanyaan tidak ditemukan" };
   if (!canModify(user, q.authorId)) return { ok: false, message: "Anda tidak berhak menghapus pertanyaan ini" };
 
