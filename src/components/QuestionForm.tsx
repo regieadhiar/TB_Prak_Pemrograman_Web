@@ -3,6 +3,7 @@
 import { useActionState, useState, type FormEvent } from "react";
 import { createQuestion } from "@/actions/question";
 import { fieldErrors, questionSchema, type FormState } from "@/lib/validation";
+import { MarkdownEditor } from "@/components/MarkdownEditor";
 
 const initial: FormState = { ok: false };
 
@@ -34,10 +35,16 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
         <input name="title" required minLength={10} maxLength={200} aria-invalid={!!errors?.title} className="mt-1 w-full rounded border px-3 py-2" />
         {errors?.title && <p role="alert" className="text-sm text-red-600">{errors.title[0]}</p>}
       </div>
-      <div>
+
+        <div>
         <label className="block text-sm font-medium">Isi pertanyaan</label>
-        <textarea name="body" required minLength={20} maxLength={10000} rows={8} aria-invalid={!!errors?.body} className="mt-1 w-full rounded border px-3 py-2" />
-        {errors?.body && <p role="alert" className="text-sm text-red-600">{errors.body[0]}</p>}
+        <MarkdownEditor />
+
+        {errors?.body && (
+          <p role="alert" className="text-sm text-red-600">
+            {errors.body[0]}
+          </p>
+        )}
       </div>
       <div>
         <p className="text-sm font-medium">Tag (1-3)</p>

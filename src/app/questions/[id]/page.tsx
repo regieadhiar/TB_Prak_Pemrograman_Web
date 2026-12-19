@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { listAnswersByQuestion } from "@/lib/queries/answers";
-import { deleteQuestion } from "@/actions/question";
+import { DeleteQuestionButton } from "@/components/DeleteQuestionButton";
+import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 
 export const dynamic = "force-dynamic";
 
@@ -39,15 +40,18 @@ export default async function QuestionDetailPage({ params }: { params: Promise<{
           <span>{question._count.votes} suara</span>
           <span>oleh <Link className="underline" href={`/users/${question.authorId}`}>{question.author.name}</Link></span>
         </div>
-        <pre className="mt-4 whitespace-pre-wrap font-sans text-sm">{question.body}</pre>
+        <div className="mt-4">
+            <MarkdownRenderer content={question.body} />
+        </div>
         {canEdit && (
-          <div className="mt-4 flex gap-3 text-sm">
-            <Link href={`/questions/${question.id}/edit`} className="underline">Edit</Link>
-            <form action={async () => { "use server"; await deleteQuestion(questionId); }}>
-              <button className="text-red-600 underline">Hapus</button>
-            </form>
-          </div>
-        )}
+            <div className="mt-4 flex gap-3 text-sm">
+              <Link href={`/questions/${question.id}/edit`} className="underline">
+                Edit
+              </Link>
+
+              <DeleteQuestionButton questionId={questionId} />
+            </div>
+          )}
       </div>
 
       <section className="space-y-3">
