@@ -1,6 +1,11 @@
-import Link from "next/link";
-import { listQuestions } from "@/lib/queries/questions";
+import { listQuestions, PAGE_SIZE } from "@/lib/queries/questions";
 import { listTags } from "@/lib/queries/tags";
+import { listTopContributors } from "@/lib/queries/users";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui";
+import { HomeSidebar } from "@/components/HomeSidebar";
+import { Pagination } from "@/components/Pagination";
+import { QuestionCard } from "@/components/QuestionCard";
+import { TagFilter } from "@/components/TagFilter";
 
 export default async function Home({
   searchParams,
@@ -9,56 +14,76 @@ export default async function Home({
 }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
-  const [{ items, pages, total }, tags] = await Promise.all([
+  const [{ items, pages, total }, tags, contributors] = await Promise.all([
     listQuestions({ q: sp.q, tag: sp.tag, page }),
     listTags(),
+    listTopContributors(),
   ]);
 
+  const popularTags = [...tags]
+    .sort((a, b) => b._count.questions - a._count.questions || a.name.localeCompare(b.name))
+    .slice(0, 6);
+
+  const buildQuery = (overrides: { q?: string; tag?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    const q = overrides.q !== undefined ? overrides.q : sp.q;
+    const tag = overrides.tag !== undefined ? overrides.tag : sp.tag;
+    const nextPage = overrides.page !== undefined ? overrides.page : page;
+    if (q) params.set("q", q);
+    if (tag) params.set("tag", tag);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const query = params.toString();
+    return query ? `/?${query}` : "/";
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Pertanyaan Terbaru</h1>
-        <Link href="/questions/new" className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-          Ajukan Pertanyaan
-        </Link>
-      </div>
+    <div>
+      <PageHeader
+        title="Diskusi"
+        description="Tanya jawab seputar mata kuliah — setiap jawaban terbaik tersimpan dan mudah dicari."
+        actions={
+          <ButtonLink href="/questions/new" size="lg">
+            Ajukan pertanyaan
+          </ButtonLink>
+        }
+      />
 
-      <form className="flex flex-wrap gap-2" action="/">
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Cari pertanyaan..." className="rounded border px-3 py-2 text-sm" />
-        <select name="tag" defaultValue={sp.tag ?? ""} className="rounded border px-3 py-2 text-sm">
-          <option value="">Semua tag</option>
-          {tags.map((t) => (
-            <option key={t.id} value={t.slug}>{t.name}</option>
-          ))}
-        </select>
-        <button className="rounded border px-3 py-2 text-sm hover:bg-gray-50">Cari</button>
-      </form>
+      <TagFilter
+        tags={tags}
+        activeTag={sp.tag}
+        buildHref={(tag) => buildQuery({ tag: tag ?? "", page: 1 })}
+      />
 
-      <p className="text-sm text-gray-600">{total} pertanyaan</p>
-
-      <ul className="space-y-3">
-        {items.map((q) => (
-          <li key={q.id} className="rounded border bg-white p-4">
-            <Link href={`/questions/${q.id}`} className="font-medium text-blue-700 hover:underline">
-              {q.title}
-            </Link>
-            <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
-              {q.tags.map((qt) => (
-                <span key={qt.tagId} className="rounded bg-gray-100 px-2 py-1">{qt.tag.name}</span>
+      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          {items.length > 0 ? (
+            <ul className="space-y-4">
+              {items.map((question) => (
+                <QuestionCard key={question.id} question={question} />
               ))}
-              <span>{q._count.answers} jawaban</span>
-              <span>{q._count.votes} suara</span>
-              <span>oleh {q.author.name}</span>
-            </div>
-          </li>
-        ))}
-        {items.length === 0 && <li className="rounded border bg-white p-6 text-center text-gray-600">Belum ada pertanyaan.</li>}
-      </ul>
+            </ul>
+          ) : (
+            <EmptyState
+              title="Belum ada pertanyaan yang cocok."
+              description="Coba kata kunci atau tag lain, atau mulai diskusi baru."
+              action={<ButtonLink href="/questions/new">Ajukan pertanyaan</ButtonLink>}
+            />
+          )}
 
-      <div className="flex items-center gap-2 text-sm">
-        {page > 1 && <Link className="underline" href={{ pathname: "/", query: { q: sp.q, tag: sp.tag, page: page - 1 } }}>Sebelumnya</Link>}
-        <span>Halaman {page} dari {pages}</span>
-        {page < pages && <Link className="underline" href={{ pathname: "/", query: { q: sp.q, tag: sp.tag, page: page + 1 } }}>Berikutnya</Link>}
+          <Pagination
+            page={page}
+            pages={pages}
+            total={total}
+            pageSize={PAGE_SIZE}
+            buildHref={(nextPage) => buildQuery({ page: nextPage })}
+          />
+        </div>
+
+        <HomeSidebar
+          tags={popularTags}
+          contributors={contributors}
+          tagHref={(slug) => buildQuery({ tag: slug, page: 1 })}
+        />
       </div>
     </div>
   );
