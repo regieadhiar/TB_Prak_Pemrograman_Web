@@ -7,12 +7,11 @@ export default async function Home({
 }: {
   searchParams: Promise<{ q?: string; tag?: string; page?: string }>;
 }) {
-  const sp = await searchParams;
-  const page = Math.max(1, Number(sp.page) || 1);
-  const [{ items, pages, total }, tags] = await Promise.all([
-    listQuestions({ q: sp.q, tag: sp.tag, page }),
-    listTags(),
-  ]);
+      const sp = await searchParams;
+      const [{ items, pages, total, page }, tags] = await Promise.all([
+      listQuestions({ q: sp.q, tag: sp.tag, page: Number(sp.page) || 1 }),
+      listTags(),
+    ]);
 
   return (
     <div className="space-y-4">
