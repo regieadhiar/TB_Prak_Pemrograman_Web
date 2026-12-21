@@ -7,25 +7,23 @@ import { ChevronLeft, Menu, Plus, Search, X } from "lucide-react";
 import { logout } from "@/actions/auth";
 import type { SessionUser } from "@/lib/session";
 import { Badge, Brand, Button, ButtonLink, Input, UserAvatar } from "@/components/ui";
-import { cn } from "@/lib/utils";
 
 export function SiteShell({ user, children }: { user: SessionUser | null; children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const searchKey = searchParams.toString();
+  const navKey = `${pathname}?${searchKey}`;
   const searchRef = useRef<HTMLInputElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpenFor, setMenuOpenFor] = useState<string | null>(null);
+  const menuOpen = menuOpenFor === navKey;
+  const setMenuOpen = (open: boolean) => setMenuOpenFor(open ? navKey : null);
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const isHome = pathname === "/";
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname, searchKey]);
-
-  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") setMenuOpenFor(null);
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (
@@ -143,7 +141,7 @@ export function SiteShell({ user, children }: { user: SessionUser | null; childr
             aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen(!menuOpen)}
             className="-mr-1 ml-auto text-foreground lg:hidden"
           >
             {menuOpen ? (

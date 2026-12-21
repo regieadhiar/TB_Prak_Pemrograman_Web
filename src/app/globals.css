@@ -161,8 +161,8 @@
 /* Keep answer/question bodies readable when they contain plain text or code fences. */
 .question-body {
   color: #334155;
-  font-size: 14px;
-  line-height: 22px;
+  font-size: 12.5px;
+  line-height: 20px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -172,5 +172,37 @@
   background: #f1f5f9;
   padding: 1px 5px;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
+}
+
+.answer-body {
+  color: #334155;
+  font-size: 12px;
+  line-height: 19px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .question-body {
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  .question-body code {
+    font-size: 12.5px;
+  }
+
+  .answer-body {
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

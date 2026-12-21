@@ -11,7 +11,7 @@ export type FilterTag = {
 function chipClass(active: boolean) {
   return cn(
     buttonVariants({ variant: active ? "default" : "outline", size: "sm" }),
-    "h-9 shrink-0 rounded-[10px] px-4 text-[12px]",
+    "h-10 shrink-0 rounded-[9px] px-3.5 text-[11px] lg:h-9 lg:rounded-[10px] lg:px-4 lg:text-[12px]",
     active
       ? "border-foreground bg-foreground font-semibold text-white hover:border-foreground hover:bg-foreground/90"
       : "font-medium text-[#475569] hover:border-brand-border hover:bg-card hover:text-primary"
@@ -28,7 +28,7 @@ export function TagFilter({
   buildHref: (slug?: string) => string;
 }) {
   return (
-    <div className="mt-7 flex items-center gap-2 overflow-x-auto pb-1">
+    <div className="no-scrollbar mt-0 flex items-center gap-2 overflow-x-auto pb-1 lg:mt-7">
       <Link
         href={buildHref()}
         aria-current={!activeTag ? "page" : undefined}

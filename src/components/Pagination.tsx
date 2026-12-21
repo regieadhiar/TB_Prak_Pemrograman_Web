@@ -39,26 +39,25 @@ export function Pagination({
 }) {
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
+  const items = pageItems(page, pages);
 
   return (
-    <div className="mt-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-[12px] text-muted-foreground">
-        Menampilkan {start}–{end} dari {total} pertanyaan
-      </p>
-      <nav aria-label="Paginasi" className="flex items-center gap-1.5">
-        {page > 1 ? (
-          <Link href={buildHref(page - 1)} aria-label="Halaman sebelumnya" className={pageButtonClass()}>
+    <>
+      <nav
+        aria-label="Paginasi"
+        className={cn(
+          "mt-4 flex flex-wrap items-center gap-3 text-[11px] font-medium text-muted-foreground sm:hidden",
+          pages <= 1 && "hidden"
+        )}
+      >
+        {page > 1 && (
+          <Link href={buildHref(page - 1)} aria-label="Halaman sebelumnya" className="text-[#475569]">
             ‹
           </Link>
-        ) : (
-          <span aria-hidden="true" className={cn(pageButtonClass(), PAGE_DISABLED)}>
-            ‹
-          </span>
         )}
-
-        {pageItems(page, pages).map((item, index) =>
+        {items.map((item, index) =>
           item === "ellipsis" ? (
-            <span key={`ellipsis-${index}`} className="px-1 text-[13px] text-muted-foreground">
+            <span key={`ellipsis-${index}`} aria-hidden="true">
               …
             </span>
           ) : (
@@ -66,23 +65,62 @@ export function Pagination({
               key={item}
               href={buildHref(item)}
               aria-current={item === page ? "page" : undefined}
-              className={pageButtonClass(item === page)}
+              className={item === page ? "font-semibold text-foreground" : "text-[#475569]"}
             >
               {item}
             </Link>
-          ),
+          )
         )}
-
-        {page < pages ? (
-          <Link href={buildHref(page + 1)} aria-label="Halaman berikutnya" className={pageButtonClass()}>
+        {page < pages && (
+          <Link href={buildHref(page + 1)} aria-label="Halaman berikutnya" className="text-[#475569]">
             ›
           </Link>
-        ) : (
-          <span aria-hidden="true" className={cn(pageButtonClass(), PAGE_DISABLED)}>
-            ›
-          </span>
         )}
       </nav>
-    </div>
+
+      <div className="mt-6 hidden flex-col-reverse gap-4 sm:flex sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-[12px] text-muted-foreground">
+          Menampilkan {start}–{end} dari {total} pertanyaan
+        </p>
+        <nav aria-label="Paginasi" className="flex items-center gap-1.5">
+          {page > 1 ? (
+            <Link href={buildHref(page - 1)} aria-label="Halaman sebelumnya" className={pageButtonClass()}>
+              ‹
+            </Link>
+          ) : (
+            <span aria-hidden="true" className={cn(pageButtonClass(), PAGE_DISABLED)}>
+              ‹
+            </span>
+          )}
+
+          {items.map((item, index) =>
+            item === "ellipsis" ? (
+              <span key={`ellipsis-${index}`} className="px-1 text-[13px] text-muted-foreground">
+                …
+              </span>
+            ) : (
+              <Link
+                key={item}
+                href={buildHref(item)}
+                aria-current={item === page ? "page" : undefined}
+                className={pageButtonClass(item === page)}
+              >
+                {item}
+              </Link>
+            )
+          )}
+
+          {page < pages ? (
+            <Link href={buildHref(page + 1)} aria-label="Halaman berikutnya" className={pageButtonClass()}>
+              ›
+            </Link>
+          ) : (
+            <span aria-hidden="true" className={cn(pageButtonClass(), PAGE_DISABLED)}>
+              ›
+            </span>
+          )}
+        </nav>
+      </div>
+    </>
   );
 }

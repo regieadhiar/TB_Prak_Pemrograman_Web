@@ -3,6 +3,7 @@
 import { useActionState, useState, type FormEvent } from "react";
 import { createQuestion } from "@/actions/question";
 import { fieldErrors, questionSchema, type FormState } from "@/lib/validation";
+import { MarkdownEditor } from "@/components/MarkdownEditor";
 import {
   Alert,
   Button,
@@ -15,7 +16,6 @@ import {
   FieldLabel,
   Input,
   Separator,
-  Textarea,
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -44,19 +44,22 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
   const errors = { ...state.errors, ...clientErrors };
 
   return (
-    <Card radius="lg" className="p-5 sm:p-7 lg:p-8">
+    <Card
+      radius="lg"
+      className="rounded-none border-0 bg-transparent p-0 shadow-none sm:rounded-[16px] sm:border sm:border-border sm:bg-card sm:p-7 sm:shadow-card lg:p-8"
+    >
       <form action={formAction} onSubmit={onSubmit} noValidate>
         {state.message && (
-          <Alert variant="destructive" className="mb-6">
+          <Alert variant="destructive" className="mb-5 sm:mb-6">
             {state.message}
           </Alert>
         )}
 
-        <FieldGroup className="gap-6">
+        <FieldGroup className="gap-5 sm:gap-6">
           <Field data-invalid={!!errors?.title || undefined}>
             <div className="flex items-center justify-between gap-3">
               <FieldLabel htmlFor="question-title">Judul</FieldLabel>
-              <span className="text-[11px] text-muted-foreground">10–200 karakter</span>
+              <span className="text-[9.5px] text-muted-foreground sm:text-[11px]">10–200 karakter</span>
             </div>
             <div className="relative">
               <Input
@@ -68,11 +71,11 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
                 placeholder="Tulis judul pertanyaan yang spesifik…"
                 aria-invalid={!!errors?.title || undefined}
                 onChange={(e) => setTitleLength(e.target.value.length)}
-                className="pr-16 text-[14px]"
+                className="pr-14 text-[12.5px] sm:pr-16 sm:text-[14px]"
               />
               <span
                 className={cn(
-                  "pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[11px] text-muted-foreground",
+                  "pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[9.5px] text-muted-foreground sm:right-4 sm:text-[11px]",
                   errors?.title && "text-destructive"
                 )}
               >
@@ -85,17 +88,14 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
           <Field data-invalid={!!errors?.body || undefined}>
             <div className="flex items-center justify-between gap-3">
               <FieldLabel htmlFor="question-body">Isi masalah</FieldLabel>
-              <span className="text-[11px] text-muted-foreground">Kode boleh disertakan</span>
+              <span className="text-[9.5px] text-muted-foreground sm:text-[11px]">
+                Markdown &amp; kode didukung
+              </span>
             </div>
-            <Textarea
+            <MarkdownEditor
               id="question-body"
-              name="body"
-              required
-              minLength={20}
-              maxLength={10000}
-              rows={8}
+              invalid={!!errors?.body}
               placeholder="Ceritakan masalahmu, kode yang sudah dicoba, dan hasil yang diharapkan…"
-              aria-invalid={!!errors?.body || undefined}
             />
             <FieldDescription>Tip: tempel kode di antara ``` agar mudah dibaca.</FieldDescription>
             <FieldError>{errors?.body?.[0]}</FieldError>
@@ -104,13 +104,13 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
           <Field data-invalid={!!errors?.tagIds || undefined}>
             <div className="flex items-center justify-between gap-3">
               <FieldLabel>Tag</FieldLabel>
-              <span className="text-[11px] text-muted-foreground">Pilih 1–3 tag</span>
+              <span className="text-[9.5px] text-muted-foreground sm:text-[11px]">Pilih 1–3 tag</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {tags.map((t) => (
                 <label key={t.id} className="cursor-pointer">
                   <input type="checkbox" name="tagIds" value={t.id} className="peer sr-only" />
-                  <span className="inline-flex min-h-[30px] items-center rounded-[7px] border border-border bg-card px-3 py-1.5 text-[11px] font-medium text-muted-foreground transition hover:border-brand-border hover:text-primary peer-checked:border-transparent peer-checked:bg-accent peer-checked:text-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/20">
+                  <span className="inline-flex min-h-[30px] items-center rounded-[7px] border border-border bg-card px-3 py-1.5 text-[10.5px] font-medium text-muted-foreground transition hover:border-brand-border hover:text-primary peer-checked:border-transparent peer-checked:bg-accent peer-checked:text-primary peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/20 sm:text-[11px]">
                     {t.name}
                   </span>
                 </label>
@@ -126,12 +126,12 @@ export function QuestionForm({ tags }: { tags: { id: number; name: string }[] })
           </Alert>
 
           <div>
-            <Separator className="mb-5 bg-divider" />
-            <div className="flex flex-wrap items-center justify-end gap-3">
-              <ButtonLink href="/" variant="outline" size="lg" className="font-medium">
+            <Separator className="mb-5 hidden bg-divider sm:block" />
+            <div className="grid grid-cols-[2fr_3fr] gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
+              <ButtonLink href="/" variant="outline" size="lg" className="w-full font-medium sm:w-auto">
                 Batal
               </ButtonLink>
-              <Button type="submit" size="lg" disabled={pending}>
+              <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
                 {pending ? "Mengirim..." : "Kirim pertanyaan"}
               </Button>
             </div>

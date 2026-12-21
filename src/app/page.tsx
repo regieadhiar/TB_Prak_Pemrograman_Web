@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { listQuestions, PAGE_SIZE } from "@/lib/queries/questions";
 import { listTags } from "@/lib/queries/tags";
 import { listTopContributors } from "@/lib/queries/users";
@@ -13,9 +14,8 @@ export default async function Home({
   searchParams: Promise<{ q?: string; tag?: string; page?: string }>;
 }) {
   const sp = await searchParams;
-  const page = Math.max(1, Number(sp.page) || 1);
-  const [{ items, pages, total }, tags, contributors] = await Promise.all([
-    listQuestions({ q: sp.q, tag: sp.tag, page }),
+  const [{ items, pages, total, page }, tags, contributors] = await Promise.all([
+    listQuestions({ q: sp.q, tag: sp.tag, page: Number(sp.page) || 1 }),
     listTags(),
     listTopContributors(),
   ]);
@@ -37,27 +37,33 @@ export default async function Home({
   };
 
   return (
-    <div>
+    <div className="flex flex-col">
       <PageHeader
+        className="order-2 mt-2.5 lg:order-1 lg:mt-0"
         title="Diskusi"
         description="Tanya jawab seputar mata kuliah — setiap jawaban terbaik tersimpan dan mudah dicari."
+        descriptionClassName="hidden sm:block"
+        meta={<p className="text-[11px] leading-[14px] text-muted-foreground">{total} pertanyaan</p>}
         actions={
           <ButtonLink href="/questions/new" size="lg">
             Ajukan pertanyaan
           </ButtonLink>
         }
+        actionsClassName="hidden sm:block"
       />
 
-      <TagFilter
-        tags={tags}
-        activeTag={sp.tag}
-        buildHref={(tag) => buildQuery({ tag: tag ?? "", page: 1 })}
-      />
+      <div className="order-1 lg:order-2">
+        <TagFilter
+          tags={tags}
+          activeTag={sp.tag}
+          buildHref={(tag) => buildQuery({ tag: tag ?? "", page: 1 })}
+        />
+      </div>
 
-      <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="order-3 mt-3.5 grid gap-8 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           {items.length > 0 ? (
-            <ul className="space-y-4">
+            <ul className="space-y-3 sm:space-y-4">
               {items.map((question) => (
                 <QuestionCard key={question.id} question={question} />
               ))}
@@ -85,6 +91,15 @@ export default async function Home({
           tagHref={(slug) => buildQuery({ tag: slug, page: 1 })}
         />
       </div>
+
+      <ButtonLink
+        href="/questions/new"
+        size="icon"
+        aria-label="Ajukan pertanyaan"
+        className="fixed right-4 bottom-8 z-30 size-[52px] rounded-full shadow-[0_10px_24px_rgba(79,70,229,0.4)] sm:hidden"
+      >
+        <Plus aria-hidden="true" className="size-6" />
+      </ButtonLink>
     </div>
   );
 }
