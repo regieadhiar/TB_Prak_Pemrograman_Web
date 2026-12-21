@@ -3,6 +3,17 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { listAnswersByQuestion } from "@/lib/queries/answers";
+import { formatRelativeTime } from "@/lib/format";
+import {
+  ButtonLink,
+  EmptyState,
+  PageBreadcrumb,
+  TagPill,
+  UserAvatar,
+  VoteBox,
+  cardClass,
+} from "@/components/ui";
+import { AnswerCard } from "@/components/AnswerCard";
 import { DeleteQuestionButton } from "@/components/DeleteQuestionButton";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 
@@ -28,44 +39,106 @@ export default async function QuestionDetailPage({ params }: { params: Promise<{
   if (!question) notFound();
 
   const canEdit = user && (user.role === "ADMIN" || user.id === question.authorId);
+  const actionButtonClass =
+    "max-sm:h-[26px] max-sm:rounded-[7px] max-sm:px-2.5 max-sm:text-[10px] max-sm:font-medium";
 
   return (
-    <div className="space-y-6">
-      <div className="rounded border bg-white p-6">
-        <h1 className="text-2xl font-bold">{question.title}</h1>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
-          {question.tags.map((qt) => (
-            <span key={qt.tagId} className="rounded bg-gray-100 px-2 py-1">{qt.tag.name}</span>
-          ))}
-          <span>{question._count.votes} suara</span>
-          <span>oleh <Link className="underline" href={`/users/${question.authorId}`}>{question.author.name}</Link></span>
-        </div>
-        <div className="mt-4">
-            <MarkdownRenderer content={question.body} />
-        </div>
-        {canEdit && (
-            <div className="mt-4 flex gap-3 text-sm">
-              <Link href={`/questions/${question.id}/edit`} className="underline">
-                Edit
-              </Link>
+    <div>
+      <PageBreadcrumb items={[{ label: "Beranda", href: "/" }, { label: "Pertanyaan" }]} />
 
-              <DeleteQuestionButton questionId={questionId} />
-            </div>
-          )}
+      <div className="mt-1.5 flex flex-wrap items-start justify-between gap-4 sm:mt-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="max-w-[1000px] text-[20px] leading-[26px] font-bold tracking-[-0.2px] text-foreground sm:text-[30px] sm:leading-tight sm:tracking-[-0.6px]">
+            {question.title}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-2 sm:mt-4 sm:gap-x-3">
+            {question.tags.map((qt) => (
+              <Link key={qt.tagId} href={`/?tag=${qt.tag.slug}`}>
+                <TagPill className="min-h-[28px] rounded-[6px] px-3 text-[10px] transition hover:bg-[#e0e7ff] sm:text-[12px]">
+                  {qt.tag.name}
+                </TagPill>
+              </Link>
+            ))}
+            <p className="text-[10px] text-muted-foreground sm:text-[12.5px]">
+              Ditanyakan oleh{" "}
+              <Link
+                href={`/users/${question.authorId}`}
+                className="font-medium text-[#475569] transition hover:text-primary"
+              >
+                {question.author.name}
+              </Link>{" "}
+              · {formatRelativeTime(question.createdAt)} · {question._count.votes} vote · {answers.length} jawaban
+            </p>
+            {canEdit && (
+              <div className="ml-auto flex items-center gap-1.5 sm:hidden">
+                <ButtonLink href={`/questions/${question.id}/edit`} variant="subtle" size="sm" className={actionButtonClass}>
+                  Edit
+                </ButtonLink>
+                <DeleteQuestionButton questionId={questionId} className={actionButtonClass} />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {canEdit && (
+          <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
+            <ButtonLink href={`/questions/${question.id}/edit`} variant="subtle" size="sm">
+              Edit
+            </ButtonLink>
+            <DeleteQuestionButton questionId={questionId} />
+          </div>
+        )}
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold">{answers.length} Jawaban</h2>
-        {answers.map((a) => (
-          <article key={a.id} className={`rounded border bg-white p-4 ${question.acceptedAnswerId === a.id ? "border-green-500" : ""}`}>
-            {question.acceptedAnswerId === a.id && <p className="mb-2 text-sm font-medium text-green-700">Jawaban diterima</p>}
-            <pre className="whitespace-pre-wrap font-sans text-sm">{a.body}</pre>
-            <div className="mt-2 text-xs text-gray-600">
-              {a._count.votes} suara · oleh <Link className="underline" href={`/users/${a.authorId}`}>{a.author.name}</Link>
+      <article
+        className={cardClass({
+          radius: "lg",
+          className: "mt-3.5 flex flex-col gap-3.5 rounded-[14px] p-3.5 sm:mt-6 sm:flex-row sm:gap-4 sm:rounded-[16px] sm:p-5 lg:p-7",
+        })}
+      >
+        <VoteBox count={question._count.votes} className="mt-0.5 hidden sm:flex" />
+        <div className="hidden w-px shrink-0 self-stretch bg-divider sm:block" />
+        <div className="min-w-0 flex-1">
+          <MarkdownRenderer content={question.body} />
+          <div className="mt-4 inline-flex h-7 items-center gap-1.5 rounded-[8px] border border-border bg-muted px-2.5 text-[10.5px] font-semibold text-[#475569] sm:hidden">
+            <span aria-hidden="true" className="text-[9px]">▲</span>
+            {question._count.votes}
+          </div>
+          <div className="mt-4 flex items-center gap-2 sm:hidden">
+            <UserAvatar name={question.author.name} size="2xs" />
+            <div className="min-w-0">
+              <Link
+                href={`/users/${question.authorId}`}
+                className="block truncate text-[11px] font-semibold text-foreground"
+              >
+                {question.author.name}
+              </Link>
+              <p className="text-[9.5px] text-muted-foreground">
+                Penulis pertanyaan · {formatRelativeTime(question.createdAt)}
+              </p>
             </div>
-          </article>
-        ))}
-        {answers.length === 0 && <p className="text-sm text-gray-600">Belum ada jawaban.</p>}
+          </div>
+        </div>
+      </article>
+
+      <section className="mt-7 sm:mt-8">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[16px] font-semibold tracking-[-0.1px] text-foreground sm:text-[20px] sm:font-bold sm:tracking-[-0.3px]">
+            {answers.length} Jawaban
+          </h2>
+          {answers.length > 0 && (
+            <p className="hidden text-[12px] text-muted-foreground sm:block">Diurutkan: Diterima dulu</p>
+          )}
+        </div>
+
+        <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
+          {answers.map((answer) => (
+            <AnswerCard key={answer.id} answer={answer} accepted={question.acceptedAnswerId === answer.id} />
+          ))}
+          {answers.length === 0 && (
+            <EmptyState dashed title="Belum ada jawaban." className="max-sm:py-8" />
+          )}
+        </div>
       </section>
     </div>
   );

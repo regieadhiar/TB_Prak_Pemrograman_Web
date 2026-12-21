@@ -1,11 +1,14 @@
 "use client";
 
 import { deleteQuestion } from "@/actions/question";
+import { Button } from "@/components/ui";
 
 export function DeleteQuestionButton({
   questionId,
+  className,
 }: {
   questionId: number;
+  className?: string;
 }) {
   async function handleDelete() {
     const confirmed = window.confirm(
@@ -18,12 +21,14 @@ export function DeleteQuestionButton({
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="destructive"
+      size="sm"
       onClick={handleDelete}
-      className="text-red-600 underline"
+      className={className}
     >
       Hapus
-    </button>
+    </Button>
   );
 }

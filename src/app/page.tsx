@@ -1,64 +1,105 @@
-import Link from "next/link";
-import { listQuestions } from "@/lib/queries/questions";
+import { Plus } from "lucide-react";
+import { listQuestions, PAGE_SIZE } from "@/lib/queries/questions";
 import { listTags } from "@/lib/queries/tags";
+import { listTopContributors } from "@/lib/queries/users";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui";
+import { HomeSidebar } from "@/components/HomeSidebar";
+import { Pagination } from "@/components/Pagination";
+import { QuestionCard } from "@/components/QuestionCard";
+import { TagFilter } from "@/components/TagFilter";
 
 export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; tag?: string; page?: string }>;
 }) {
-      const sp = await searchParams;
-      const [{ items, pages, total, page }, tags] = await Promise.all([
-      listQuestions({ q: sp.q, tag: sp.tag, page: Number(sp.page) || 1 }),
-      listTags(),
-    ]);
+  const sp = await searchParams;
+  const [{ items, pages, total, page }, tags, contributors] = await Promise.all([
+    listQuestions({ q: sp.q, tag: sp.tag, page: Number(sp.page) || 1 }),
+    listTags(),
+    listTopContributors(),
+  ]);
+
+  const popularTags = [...tags]
+    .sort((a, b) => b._count.questions - a._count.questions || a.name.localeCompare(b.name))
+    .slice(0, 6);
+
+  const buildQuery = (overrides: { q?: string; tag?: string; page?: number }) => {
+    const params = new URLSearchParams();
+    const q = overrides.q !== undefined ? overrides.q : sp.q;
+    const tag = overrides.tag !== undefined ? overrides.tag : sp.tag;
+    const nextPage = overrides.page !== undefined ? overrides.page : page;
+    if (q) params.set("q", q);
+    if (tag) params.set("tag", tag);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const query = params.toString();
+    return query ? `/?${query}` : "/";
+  };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">Pertanyaan Terbaru</h1>
-        <Link href="/questions/new" className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
-          Ajukan Pertanyaan
-        </Link>
+    <div className="flex flex-col">
+      <PageHeader
+        className="order-2 mt-2.5 lg:order-1 lg:mt-0"
+        title="Diskusi"
+        description="Tanya jawab seputar mata kuliah — setiap jawaban terbaik tersimpan dan mudah dicari."
+        descriptionClassName="hidden sm:block"
+        meta={<p className="text-[11px] leading-[14px] text-muted-foreground">{total} pertanyaan</p>}
+        actions={
+          <ButtonLink href="/questions/new" size="lg">
+            Ajukan pertanyaan
+          </ButtonLink>
+        }
+        actionsClassName="hidden sm:block"
+      />
+
+      <div className="order-1 lg:order-2">
+        <TagFilter
+          tags={tags}
+          activeTag={sp.tag}
+          buildHref={(tag) => buildQuery({ tag: tag ?? "", page: 1 })}
+        />
       </div>
 
-      <form className="flex flex-wrap gap-2" action="/">
-        <input name="q" defaultValue={sp.q ?? ""} placeholder="Cari pertanyaan..." className="rounded border px-3 py-2 text-sm" />
-        <select name="tag" defaultValue={sp.tag ?? ""} className="rounded border px-3 py-2 text-sm">
-          <option value="">Semua tag</option>
-          {tags.map((t) => (
-            <option key={t.id} value={t.slug}>{t.name}</option>
-          ))}
-        </select>
-        <button className="rounded border px-3 py-2 text-sm hover:bg-gray-50">Cari</button>
-      </form>
-
-      <p className="text-sm text-gray-600">{total} pertanyaan</p>
-
-      <ul className="space-y-3">
-        {items.map((q) => (
-          <li key={q.id} className="rounded border bg-white p-4">
-            <Link href={`/questions/${q.id}`} className="font-medium text-blue-700 hover:underline">
-              {q.title}
-            </Link>
-            <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
-              {q.tags.map((qt) => (
-                <span key={qt.tagId} className="rounded bg-gray-100 px-2 py-1">{qt.tag.name}</span>
+      <div className="order-3 mt-3.5 grid gap-8 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
+          {items.length > 0 ? (
+            <ul className="space-y-3 sm:space-y-4">
+              {items.map((question) => (
+                <QuestionCard key={question.id} question={question} />
               ))}
-              <span>{q._count.answers} jawaban</span>
-              <span>{q._count.votes} suara</span>
-              <span>oleh {q.author.name}</span>
-            </div>
-          </li>
-        ))}
-        {items.length === 0 && <li className="rounded border bg-white p-6 text-center text-gray-600">Belum ada pertanyaan.</li>}
-      </ul>
+            </ul>
+          ) : (
+            <EmptyState
+              title="Belum ada pertanyaan yang cocok."
+              description="Coba kata kunci atau tag lain, atau mulai diskusi baru."
+              action={<ButtonLink href="/questions/new">Ajukan pertanyaan</ButtonLink>}
+            />
+          )}
 
-      <div className="flex items-center gap-2 text-sm">
-        {page > 1 && <Link className="underline" href={{ pathname: "/", query: { q: sp.q, tag: sp.tag, page: page - 1 } }}>Sebelumnya</Link>}
-        <span>Halaman {page} dari {pages}</span>
-        {page < pages && <Link className="underline" href={{ pathname: "/", query: { q: sp.q, tag: sp.tag, page: page + 1 } }}>Berikutnya</Link>}
+          <Pagination
+            page={page}
+            pages={pages}
+            total={total}
+            pageSize={PAGE_SIZE}
+            buildHref={(nextPage) => buildQuery({ page: nextPage })}
+          />
+        </div>
+
+        <HomeSidebar
+          tags={popularTags}
+          contributors={contributors}
+          tagHref={(slug) => buildQuery({ tag: slug, page: 1 })}
+        />
       </div>
+
+      <ButtonLink
+        href="/questions/new"
+        size="icon"
+        aria-label="Ajukan pertanyaan"
+        className="fixed right-4 bottom-8 z-30 size-[52px] rounded-full shadow-[0_10px_24px_rgba(79,70,229,0.4)] sm:hidden"
+      >
+        <Plus aria-hidden="true" className="size-6" />
+      </ButtonLink>
     </div>
   );
 }

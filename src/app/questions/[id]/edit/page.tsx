@@ -1,8 +1,8 @@
-
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireUser, canModify } from "@/lib/guard";
 import { listTags } from "@/lib/queries/tags";
+import { PageBreadcrumb, PageHeader } from "@/components/ui";
 import { EditQuestionForm } from "@/components/EditQuestionForm";
 
 export default async function EditQuestionPage({
@@ -46,19 +46,31 @@ export default async function EditQuestionPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-2xl font-bold">Edit Pertanyaan</h1>
-
-      <EditQuestionForm
-        id={question.id}
-        title={question.title}
-        body={question.body}
-        tags={tags.map((tag) => ({
-          id: tag.id,
-          name: tag.name,
-        }))}
-        selectedTagIds={question.tags.map((tag) => tag.tagId)}
+    <div>
+      <PageBreadcrumb
+        items={[
+          { label: "Beranda", href: "/" },
+          { label: "Pertanyaan", href: `/questions/${question.id}` },
+          { label: "Edit" },
+        ]}
       />
+      <PageHeader
+        className="mt-1.5 sm:mt-3"
+        title="Edit Pertanyaan"
+        description="Perbarui judul, isi, atau tag pertanyaanmu."
+      />
+      <div className="mt-4 sm:mt-7">
+        <EditQuestionForm
+          id={question.id}
+          title={question.title}
+          body={question.body}
+          tags={tags.map((tag) => ({
+            id: tag.id,
+            name: tag.name,
+          }))}
+          selectedTagIds={question.tags.map((tag) => tag.tagId)}
+        />
+      </div>
     </div>
   );
 }
