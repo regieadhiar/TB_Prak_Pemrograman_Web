@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { canModify } from "@/lib/guard";
 import { getCurrentUser } from "@/lib/session";
 import { listAnswersByQuestion } from "@/lib/queries/answers";
 import { formatRelativeTime } from "@/lib/format";
@@ -14,6 +15,7 @@ import {
   cardClass,
 } from "@/components/ui";
 import { AnswerCard } from "@/components/AnswerCard";
+import { AnswerForm } from "@/components/AnswerForm";
 import { DeleteQuestionButton } from "@/components/DeleteQuestionButton";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 
@@ -133,12 +135,34 @@ export default async function QuestionDetailPage({ params }: { params: Promise<{
 
         <div className="mt-3 space-y-3 sm:mt-4 sm:space-y-4">
           {answers.map((answer) => (
-            <AnswerCard key={answer.id} answer={answer} accepted={question.acceptedAnswerId === answer.id} />
+            <AnswerCard
+              key={answer.id}
+              answer={answer}
+              accepted={question.acceptedAnswerId === answer.id}
+              canEdit={Boolean(user && canModify(user, answer.authorId))}
+              canAccept={Boolean(user && user.id === question.authorId)}
+            />
           ))}
           {answers.length === 0 && (
             <EmptyState dashed title="Belum ada jawaban." className="max-sm:py-8" />
           )}
         </div>
+
+        {user ? (
+          <AnswerForm questionId={question.id} />
+        ) : (
+          <EmptyState
+            dashed
+            title="Masuk untuk menjawab"
+            description="Masuk terlebih dahulu untuk mengirim jawaban atau membantu berdiskusi."
+            action={
+              <ButtonLink href="/login" size="md">
+                Masuk
+              </ButtonLink>
+            }
+            className="mt-6 max-sm:py-8"
+          />
+        )}
       </section>
     </div>
   );
