@@ -16,6 +16,7 @@ export async function createAnswer(_prev: FormState, formData: FormData): Promis
   const { questionId, body } = parsed.data;
   await prisma.answer.create({ data: { questionId, body, authorId: user.id } });
   revalidatePath(`/questions/${questionId}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -42,6 +43,7 @@ export async function deleteAnswer(answerId: number): Promise<FormState> {
 
   await prisma.answer.delete({ where: { id: answerId } });
   revalidatePath(`/questions/${a.questionId}`);
+  revalidatePath("/");
   return { ok: true };
 }
 
@@ -63,5 +65,6 @@ export async function acceptAnswer(formData: FormData): Promise<FormState> {
 
   await prisma.question.update({ where: { id: questionId }, data: { acceptedAnswerId: answerId } });
   revalidatePath(`/questions/${questionId}`);
+  revalidatePath("/");
   return { ok: true };
 }

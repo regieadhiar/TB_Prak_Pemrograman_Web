@@ -10,6 +10,10 @@ type MarkdownEditorProps = {
   id?: string;
   invalid?: boolean;
   placeholder?: string;
+  minLength?: number;
+  rows?: number;
+  ariaLabel?: string;
+  minHeightClass?: string;
 };
 
 export function MarkdownEditor({
@@ -17,6 +21,10 @@ export function MarkdownEditor({
   id = "question-body",
   invalid = false,
   placeholder = "Tuliskan pertanyaan menggunakan Markdown...",
+  minLength = 20,
+  rows = 8,
+  ariaLabel = "Isi pertanyaan dalam Markdown",
+  minHeightClass = "min-h-[170px] sm:min-h-[206px]",
 }: MarkdownEditorProps) {
   const [content, setContent] = useState(initialValue);
   const [mode, setMode] = useState<"write" | "preview">("write");
@@ -63,16 +71,19 @@ export function MarkdownEditor({
           value={content}
           onChange={(event) => setContent(event.target.value)}
           required
-          minLength={20}
+          minLength={minLength}
           maxLength={10000}
-          rows={8}
+          rows={rows}
           aria-invalid={invalid || undefined}
-          aria-label="Isi pertanyaan dalam Markdown"
+          aria-label={ariaLabel}
           placeholder={placeholder}
-          className="min-h-[170px] w-full resize-y bg-transparent px-3.5 py-3 text-[12px] leading-[19px] text-foreground outline-none placeholder:text-faint sm:min-h-[206px] sm:px-4 sm:text-[14px] sm:leading-[22px]"
+          className={cn(
+            "w-full resize-y bg-transparent px-3.5 py-3 text-[12px] leading-[19px] text-foreground outline-none placeholder:text-faint sm:px-4 sm:text-[14px] sm:leading-[22px]",
+            minHeightClass
+          )}
         />
       ) : (
-        <div className="min-h-[170px] px-3.5 py-3 sm:min-h-[206px] sm:px-4">
+        <div className={cn("px-3.5 py-3 sm:px-4", minHeightClass)}>
           {content.trim() ? (
             <MarkdownRenderer content={content} />
           ) : (
