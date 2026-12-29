@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronLeft, Menu, Plus, Search, X } from "lucide-react";
+import { ChevronLeft, Menu, Plus, X } from "lucide-react";
 import { logout } from "@/actions/auth";
 import type { SessionUser } from "@/lib/session";
-import { Badge, Brand, Button, ButtonLink, Input, UserAvatar } from "@/components/ui";
+import { Badge, Brand, Button, ButtonLink, UserAvatar } from "@/components/ui";
+import { SearchInput } from "@/components/SearchInput";
 
 export function SiteShell({ user, children }: { user: SessionUser | null; children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const query = searchParams.get("q") ?? "";
   const searchKey = searchParams.toString();
   const navKey = `${pathname}?${searchKey}`;
   const searchRef = useRef<HTMLInputElement>(null);
@@ -62,36 +62,7 @@ export function SiteShell({ user, children }: { user: SessionUser | null; childr
 
           <Brand />
 
-          <form
-            action="/"
-            method="get"
-            role="search"
-            className="hidden w-full max-w-[480px] flex-1 lg:order-none lg:ml-11 lg:block lg:w-[480px]"
-          >
-            <div className="relative">
-              <Search
-                aria-hidden="true"
-                strokeWidth={1.6}
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-faint"
-              />
-              <Input
-                key={query}
-                ref={searchRef}
-                type="search"
-                name="q"
-                defaultValue={query}
-                aria-label="Cari pertanyaan"
-                placeholder="Cari pertanyaan, tag, atau penulis…"
-                className="h-10 rounded-[12px] border-border bg-[#f3f4f8] pr-10 pl-10 text-[13px] text-foreground placeholder:text-faint focus:bg-card focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/15"
-              />
-              <kbd
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 right-3 hidden h-5 min-w-6 -translate-y-1/2 items-center justify-center rounded-[6px] border border-border bg-card px-1 text-[11px] font-medium text-muted-foreground lg:inline-flex"
-              >
-                /
-              </kbd>
-            </div>
-          </form>
+          <SearchInput variant="desktop" inputRef={searchRef} />
 
           <div className="ml-auto hidden items-center gap-2.5 sm:gap-3 lg:flex">
             {user ? (
@@ -219,22 +190,7 @@ export function SiteShell({ user, children }: { user: SessionUser | null; childr
 
       {isHome && (
         <div className="mx-auto w-full max-w-[1240px] px-4 pt-3 sm:px-6 lg:hidden">
-          <form action="/" method="get" role="search" className="relative">
-            <Search
-              aria-hidden="true"
-              strokeWidth={1.6}
-              className="pointer-events-none absolute top-1/2 left-3.5 size-[15px] -translate-y-1/2 text-faint"
-            />
-            <Input
-              key={`mobile-${query}`}
-              type="search"
-              name="q"
-              defaultValue={query}
-              aria-label="Cari pertanyaan"
-              placeholder="Cari pertanyaan, tag, atau penulis…"
-              className="h-10 rounded-[10px] border-border bg-[#f3f4f8] pr-3 pl-9 text-[12px] text-foreground placeholder:text-faint focus:bg-card"
-            />
-          </form>
+          <SearchInput variant="mobile" />
         </div>
       )}
 
