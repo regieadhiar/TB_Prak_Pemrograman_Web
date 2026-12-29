@@ -29,25 +29,25 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 
 - [x] Buat repo GitHub dan undang anggota
 - [x] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
-- [ ] Register, login, logout, session, guard
-- [ ] Halaman Profil Kontributor dan perhitungan reputasi
-- [ ] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
-- [ ] Deployment dan README
+- [x] Register, login, logout, session, guard
+- [x] Halaman Profil Kontributor dan perhitungan reputasi
+- [x] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
+- [x] Deployment dan README
 
 ### Anggota 2 (Rahmat)
 
-- [ ] Layout, navbar, komponen form dan kartu
-- [ ] Query pertanyaan dan tag (`src/lib/queries/questions.ts`, `tags.ts`)
-- [ ] Buat, baca, edit, hapus pertanyaan (hapus oleh pemilik atau admin, dengan konfirmasi)
-- [ ] Validasi form pertanyaan di klien dan server
-- [ ] Beranda dengan pencarian, filter tag, paginasi
-- [ ] Editor dan penampil Markdown dengan highlight kode
+- [x] Layout, navbar, komponen form dan kartu
+- [x] Query pertanyaan dan tag (`src/lib/queries/questions.ts`, `tags.ts`)
+- [x] Buat, baca, edit, hapus pertanyaan (hapus oleh pemilik atau admin, dengan konfirmasi)
+- [x] Validasi form pertanyaan di klien dan server
+- [x] Beranda dengan pencarian, filter tag, paginasi
+- [x] Editor dan penampil Markdown dengan highlight kode
 
 ### Anggota 3 (Adit)
 
 - [ ] CRUD tag
-- [ ] Query jawaban dan vote (`src/lib/queries/answers.ts`)
-- [ ] CRUD jawaban di halaman detail (hapus oleh pemilik atau admin, dengan konfirmasi)
+- [x] Query jawaban dan vote (`src/lib/queries/answers.ts`)
+- [x] CRUD jawaban di halaman detail (hapus oleh pemilik atau admin, dengan konfirmasi)
 - [ ] Upvote pertanyaan dan jawaban
 - [ ] Tandai jawaban diterima
 - [ ] Panel Moderasi dengan tab Pertanyaan, Jawaban, Pengguna, dan Tag
@@ -121,7 +121,7 @@ Vercel tidak bisa mengakses MySQL di Laragon atau XAMPP laptop. Ganti atau hapus
 - [x] Folder `prisma/migrations` dan file `database/schema.sql` ikut di-commit
 - [x] README berisi anggota, cara instalasi, dan akun demo
 - [ ] Demo aplikasi (video atau presentasi)
-- [ ] Tautan deployment
+- [x] Tautan deployment
 
 Perintah untuk membuat file `.sql`:
 

@@ -2,7 +2,7 @@
 
 Platform diskusi akademik berbasis komunitas. Mahasiswa dapat bertanya, menjawab, memberi upvote, dan menandai jawaban yang diterima.
 
-**Demo:** [tautan deployment] · **Video demo:** [tautan video]
+**Demo:** [forumkuliah.egyadya.my.id](https://forumkuliah.egyadya.my.id) · **Video demo:** [tautan video]
 
 ## Fitur
 
