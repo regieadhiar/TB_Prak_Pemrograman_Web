@@ -24,6 +24,18 @@ export function avatarTone(key: string | number) {
   return AVATAR_TONES[hash % AVATAR_TONES.length];
 }
 
+export function formatMonthYear(input: Date | string) {
+  const date = typeof input === "string" ? new Date(input) : input;
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+}
+
+export function formatYear(input: Date | string) {
+  const date = typeof input === "string" ? new Date(input) : input;
+  if (Number.isNaN(date.getTime())) return "";
+  return String(date.getFullYear());
+}
+
 export function formatRelativeTime(input: Date | string) {
   const date = typeof input === "string" ? new Date(input) : input;
   if (Number.isNaN(date.getTime())) return "";
