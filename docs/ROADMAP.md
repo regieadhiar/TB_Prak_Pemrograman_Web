@@ -28,7 +28,7 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 ### Anggota 1 (Regie)
 
 - [x] Buat repo GitHub dan undang anggota
-- [x] Setup Next.js, Prisma, schema, migrasi, seed (1 admin, 2 mahasiswa, 5 tag)
+- [x] Setup Next.js, Prisma, schema, migrasi, seed (2 admin, 6 mahasiswa, 5 tag, 16 pertanyaan)
 - [x] Register, login, logout, session, guard
 - [x] Halaman Profil Kontributor dan perhitungan reputasi
 - [x] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
