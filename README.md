@@ -2,7 +2,7 @@
 
 Platform diskusi akademik berbasis komunitas. Mahasiswa dapat bertanya, menjawab, memberi upvote, dan menandai jawaban yang diterima.
 
-**Demo:** [tautan deployment] · **Video demo:** [tautan video]
+**Demo:** [forumkuliah.egyadya.my.id](https://forumkuliah.egyadya.my.id) · **Video demo:** [tautan video]
 
 ## Fitur
 
@@ -46,13 +46,18 @@ Impor manual tanpa Prisma: gunakan file `database/schema.sql`.
 
 ## Akun demo
 
-| Peran | Email | Password |
-| --- | --- | --- |
-| Admin | admin@kampus.test | Admin12345 |
-| Mahasiswa | budi@kampus.test | Mahasiswa123 |
-| Mahasiswa | sari@kampus.test | Mahasiswa123 |
+| Peran | Nama | Email | Password |
+| --- | --- | --- | --- |
+| Admin | Admin Forum | admin@kampus.test | Admin12345 |
+| Admin | Dewi Lestari | dewi@kampus.test | Admin12345 |
+| Mahasiswa | Budi Santoso | budi@kampus.test | Mahasiswa123 |
+| Mahasiswa | Sari Wulandari | sari@kampus.test | Mahasiswa123 |
+| Mahasiswa | Rina Kusuma | rina@kampus.test | Mahasiswa123 |
+| Mahasiswa | Dimas Pratama | dimas@kampus.test | Mahasiswa123 |
+| Mahasiswa | Nadia Putri | nadia@kampus.test | Mahasiswa123 |
+| Mahasiswa | Fajar Nugroho | fajar@kampus.test | Mahasiswa123 |
 
-Akun ini hanya untuk demo. Ganti atau hapus sebelum deployment publik.
+Seed juga mengisi 5 tag, 16 pertanyaan, 29 jawaban, dan 92 vote. Akun ini hanya untuk demo. Ganti atau hapus sebelum deployment publik.
 
 ## Skrip
 
@@ -60,6 +65,7 @@ Akun ini hanya untuk demo. Ganti atau hapus sebelum deployment publik.
 | --- | --- |
 | `npm run dev` | Menjalankan mode pengembangan |
 | `npm run build` | Build produksi |
+| `npm test` | Menjalankan unit test (perhitungan reputasi) |
 | `npx prisma migrate dev` | Menjalankan migrasi lokal |
 | `npx prisma db seed` | Mengisi data awal |
 

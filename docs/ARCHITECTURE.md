@@ -167,92 +167,29 @@ Jika koneksi ke MySQL 8 gagal dengan pesan pool timeout, [panduan Prisma dengan 
 
 ### prisma/seed.ts
 
-Membuat 1 admin, 2 mahasiswa, 5 tag, dan 1 contoh pertanyaan dengan jawaban diterima dan upvote. Memakai `upsert` sehingga aman dijalankan berulang.
+Membuat 2 admin, 6 mahasiswa, 5 tag, 16 pertanyaan, 29 jawaban, dan 92 vote. Data contoh mencakup pertanyaan dengan tag berbeda, jawaban diterima, dan upvote. Memakai `upsert` untuk pengguna dan tag, pencarian judul + penulis untuk pertanyaan, serta pengecekan relasi sebelum membuat jawaban dan vote, sehingga aman dijalankan berulang dengan `npx prisma db seed`.
 
-```ts
-import "dotenv/config";
-import bcrypt from "bcryptjs";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import { PrismaClient } from "../src/generated/prisma/client";
+Isi seed:
 
-const prisma = new PrismaClient({
-  adapter: new PrismaMariaDb(process.env.DATABASE_URL!),
-});
+- **Akun**: 2 admin (`admin@kampus.test`, `dewi@kampus.test`) dan 6 mahasiswa (`budi@`, `sari@`, `rina@`, `dimas@`, `nadia@`, `fajar@kampus.test`).
+- **Tag**: Struktur Data, Basis Data, Pemrograman Web, Algoritma, Jaringan Komputer.
+- **Konten**: 16 pertanyaan, 29 jawaban, dan 92 vote.
+- **Reputasi bawaan**: Sari 25 dan Budi 5 (sesuai skenario T26); Rina, Dimas, Nadia, dan Fajar mengisi daftar kontributor teratas.
 
-const TAGS = [
-  { name: "Struktur Data", slug: "struktur-data", description: "Array, linked list, stack, queue, tree, graph" },
-  { name: "Basis Data", slug: "basis-data", description: "SQL, normalisasi, ERD, transaksi" },
-  { name: "Pemrograman Web", slug: "pemrograman-web", description: "HTML, CSS, JavaScript, framework web" },
-  { name: "Algoritma", slug: "algoritma", description: "Kompleksitas, sorting, searching, rekursi" },
-  { name: "Jaringan Komputer", slug: "jaringan-komputer", description: "Model OSI, TCP/IP, routing" },
-];
-
-const SAMPLE_TITLE = "Apa beda stack dan queue pada struktur data?";
-
-async function main() {
-  const adminHash = await bcrypt.hash("Admin12345", 10);
-  const userHash = await bcrypt.hash("Mahasiswa123", 10);
-
-  await prisma.user.upsert({
-    where: { email: "admin@kampus.test" },
-    update: {},
-    create: { name: "Admin Forum", email: "admin@kampus.test", passwordHash: adminHash, role: "ADMIN" },
-  });
-  const budi = await prisma.user.upsert({
-    where: { email: "budi@kampus.test" },
-    update: {},
-    create: { name: "Budi Santoso", email: "budi@kampus.test", passwordHash: userHash, bio: "Mahasiswa semester 3" },
-  });
-  const sari = await prisma.user.upsert({
-    where: { email: "sari@kampus.test" },
-    update: {},
-    create: { name: "Sari Wulandari", email: "sari@kampus.test", passwordHash: userHash, bio: "Asisten praktikum" },
-  });
-
-  for (const t of TAGS) {
-    await prisma.tag.upsert({ where: { slug: t.slug }, update: {}, create: t });
-  }
-
-  const tag = await prisma.tag.findUniqueOrThrow({ where: { slug: "struktur-data" } });
-  const existing = await prisma.question.findFirst({ where: { title: SAMPLE_TITLE } });
-
-  if (!existing) {
-    const q = await prisma.question.create({
-      data: {
-        title: SAMPLE_TITLE,
-        body: "Saya masih bingung kapan harus memakai stack dan kapan memakai queue. Bisa dijelaskan dengan contoh sederhana?",
-        authorId: budi.id,
-        tags: { create: [{ tagId: tag.id }] },
-      },
-    });
-    const a = await prisma.answer.create({
-      data: {
-        body: "Stack bersifat LIFO (terakhir masuk, pertama keluar), contohnya fitur undo. Queue bersifat FIFO (pertama masuk, pertama keluar), contohnya antrean cetak.",
-        questionId: q.id,
-        authorId: sari.id,
-      },
-    });
-    await prisma.question.update({ where: { id: q.id }, data: { acceptedAnswerId: a.id } });
-    await prisma.vote.create({ data: { userId: sari.id, questionId: q.id } });
-    await prisma.vote.create({ data: { userId: budi.id, answerId: a.id } });
-  }
-}
-
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
-```
+Implementasi lengkap ada di `prisma/seed.ts`.
 
 Akun demo hasil seed (hanya untuk lokal; ganti atau hapus sebelum deployment publik):
 
-| Peran | Email | Password |
-| --- | --- | --- |
-| Admin | admin@kampus.test | Admin12345 |
-| Mahasiswa | budi@kampus.test | Mahasiswa123 |
-| Mahasiswa | sari@kampus.test | Mahasiswa123 |
+| Peran | Nama | Email | Password |
+| --- | --- | --- | --- |
+| Admin | Admin Forum | admin@kampus.test | Admin12345 |
+| Admin | Dewi Lestari | dewi@kampus.test | Admin12345 |
+| Mahasiswa | Budi Santoso | budi@kampus.test | Mahasiswa123 |
+| Mahasiswa | Sari Wulandari | sari@kampus.test | Mahasiswa123 |
+| Mahasiswa | Rina Kusuma | rina@kampus.test | Mahasiswa123 |
+| Mahasiswa | Dimas Pratama | dimas@kampus.test | Mahasiswa123 |
+| Mahasiswa | Nadia Putri | nadia@kampus.test | Mahasiswa123 |
+| Mahasiswa | Fajar Nugroho | fajar@kampus.test | Mahasiswa123 |
 
 ## 4. Autentikasi dan otorisasi
 
