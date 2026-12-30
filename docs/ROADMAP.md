@@ -16,22 +16,29 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 
 ## 2. Jadwal 4 minggu
 
-| Minggu | Anggota 1 | Anggota 2 | Anggota 3 | Target bersama |
-| --- | --- | --- | --- | --- |
-| 1 (10-16 Des) | Repo, Prisma, migrasi, seed, auth, kerangka folder queries dan actions | Layout, komponen dasar, desain Beranda | CRUD tag | Semua bisa menjalankan project dan login |
-| 2 (17-23 Des) | Guard akses, proxy, profil | CRUD pertanyaan | CRUD jawaban | Bisa bertanya dan menjawab |
-| 3 (24-30 Des) | Reputasi, deployment awal | Pencarian, filter, paginasi, Markdown | Vote, jawaban diterima, moderasi, kelola pengguna | Semua fitur wajib jalan |
-| 4 (31 Des-6 Jan) | Deployment final, README | Perbaikan tampilan | Pengujian hak akses | Uji bersama dan rekam demo |
+| Minggu | Anggota 1 | Anggota 2 | Anggota 3 | Target bersama | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1 (10-16 Des) | Repo, Prisma, migrasi, seed, auth, kerangka folder queries dan actions | Layout, komponen dasar, desain Beranda | CRUD tag | Semua bisa menjalankan project dan login | Selesai, kecuali UI CRUD tag |
+| 2 (17-23 Des) | Guard akses, proxy, profil | CRUD pertanyaan | CRUD jawaban | Bisa bertanya dan menjawab | Selesai |
+| 3 (24-30 Des) | Reputasi, deployment awal | Pencarian, filter, paginasi, Markdown | Vote, jawaban diterima, moderasi, kelola pengguna | Semua fitur wajib jalan | Sebagian: jawaban diterima selesai; vote & moderasi belum |
+| 4 (31 Des-6 Jan) | Deployment final, README | Perbaikan tampilan | Selesaikan vote, panel `/admin`, UI CRUD tag, UI hapus akun, lalu uji hak akses | Uji bersama dan rekam demo | Berjalan |
+
+Catatan status per 30 Desember 2026: fitur wajib F05 (upvote), F07 (panel moderasi dan CRUD tag), dan F10 (UI hapus akun) belum selesai. Server Action untuk vote, tag, dan hapus akun sudah tersedia, tetapi belum tersambung ke tampilan. Link "Admin" di navbar saat ini mengarah ke halaman `/admin` yang belum dibuat.
 
 ## 3. Checklist per anggota
 
 ### Anggota 1 (Regie)
 
 - [x] Buat repo GitHub dan undang anggota
-- [x] Setup Next.js, Prisma, schema, migrasi, seed (2 admin, 6 mahasiswa, 5 tag, 16 pertanyaan)
+- [x] Setup Next.js, Prisma, schema, migrasi, seed (2 admin, 6 mahasiswa, 5 tag, 16 pertanyaan, 29 jawaban, 92 vote)
 - [x] Register, login, logout, session, guard
+- [x] Rate limit login/register dan validasi environment (`src/lib/rate-limit.ts`, `src/lib/env.ts`)
 - [x] Halaman Profil Kontributor dan perhitungan reputasi
 - [x] Query pengguna (`src/lib/queries/users.ts`) dan aturan folder queries, actions, components
+- [x] State global: `loading.tsx`, `error.tsx`, `not-found.tsx`
+- [x] Unit test reputasi (`src/lib/reputation.test.ts`, `npm test`)
+- [x] Pencarian otomatis dengan debounce 350 ms (`src/components/SearchInput.tsx`)
+- [x] Seluruh kartu pertanyaan dapat diklik (`src/components/QuestionCard.tsx`)
 - [x] Deployment dan README
 
 ### Anggota 2 (Rahmat)
@@ -45,13 +52,16 @@ Halaman Detail dipakai bersama: Anggota 2 membuat bagian pertanyaan, Anggota 3 m
 
 ### Anggota 3 (Adit)
 
-- [ ] CRUD tag
 - [x] Query jawaban dan vote (`src/lib/queries/answers.ts`)
 - [x] CRUD jawaban di halaman detail (hapus oleh pemilik atau admin, dengan konfirmasi)
-- [ ] Upvote pertanyaan dan jawaban
-- [ ] Tandai jawaban diterima
-- [ ] Panel Moderasi dengan tab Pertanyaan, Jawaban, Pengguna, dan Tag
-- [ ] Hapus akun oleh admin (bukan akun sendiri dan bukan sesama admin)
+- [x] Tandai jawaban diterima (hanya pembuat pertanyaan, satu per pertanyaan, tampil paling atas)
+- [x] Server Action upvote pertanyaan dan jawaban (`src/actions/vote.ts`)
+- [ ] Tombol upvote interaktif di `VoteBox` dan halaman detail
+- [x] Server Action CRUD tag (`src/actions/tag.ts`)
+- [ ] Halaman/UI CRUD tag di panel admin
+- [ ] Panel Moderasi `/admin` dengan tab Pertanyaan, Jawaban, Pengguna, dan Tag
+- [x] Server Action hapus akun oleh admin (bukan akun sendiri dan bukan sesama admin)
+- [ ] UI hapus akun di tab Pengguna panel admin
 
 ## 4. Aturan Git
 
@@ -69,7 +79,7 @@ Pengujian mencakup autentikasi dan hak akses, CRUD pertanyaan dan jawaban (terma
 
 ## 6. Test case rinci
 
-Gunakan akun dan data hasil seed. Isi kolom Status dengan Lulus atau Gagal saat pengujian bersama di minggu 4. Kolom Fitur merujuk ke kode kebutuhan di [PRD](PRD.md).
+Gunakan akun dan data hasil seed. Isi kolom Status dengan Lulus atau Gagal saat pengujian bersama di minggu 4. Kolom Fitur merujuk ke kode kebutuhan di [PRD](PRD.md). Status "Lulus" di bawah hanya untuk skenario yang sudah benar-benar diuji; selain itu masih menunggu pengujian bersama.
 
 | ID | Fitur | Langkah | Hasil yang diharapkan | Status |
 | --- | --- | --- | --- | --- |
@@ -97,9 +107,9 @@ Gunakan akun dan data hasil seed. Isi kolom Status dengan Lulus atau Gagal saat 
 | T23 | F07 | Admin menghapus pertanyaan dan jawaban milik orang lain | Berhasil, data terkait ikut terhapus | - |
 | T24 | F07 | Admin menambah tag baru, tag dengan nama sama, lalu menghapus tag yang dipakai | Tag baru berhasil; duplikat ditolak; tag yang dipakai tidak bisa dihapus | - |
 | T25 | F08 | Kirim isi berisi `<script>alert(1)</script>` dan blok kode js | Script tampil sebagai teks atau diabaikan, tidak dijalankan; blok kode berwarna | - |
-| T26 | F09 | Buka profil Sari dan Budi setelah seed | Sari 25 (jawaban diterima 15 plus upvote jawaban 10), Budi 5 (upvote pertanyaan) | - |
-| T27 | F09 | Budi menerima jawabannya sendiri di pertanyaannya sendiri | Tidak menambah reputasi | - |
-| T28 | UI | Buka beranda, detail, form, dan admin di lebar 375 px | Tidak ada scroll horizontal, semua tombol bisa ditekan | - |
+| T26 | F09 | Buka profil Sari dan Budi setelah seed | Sari 25 (jawaban diterima 15 plus upvote jawaban 10), Budi 5 (upvote pertanyaan) | Lulus |
+| T27 | F09 | Budi menerima jawabannya sendiri di pertanyaannya sendiri | Tidak menambah reputasi | Lulus (unit test) |
+| T28 | UI | Buka beranda, detail, form, dan admin di lebar 375 px | Tidak ada scroll horizontal, semua tombol bisa ditekan | Sebagian (tanpa /admin) |
 | T29 | F10 | Admin menghapus akun mahasiswa yang punya pertanyaan, jawaban, dan suara | Akun dan seluruh kontennya hilang, hitungan di halaman lain ikut turun, tidak ada error | - |
 | T30 | F10 | Admin menghapus akunnya sendiri, lalu akun admin lain | Keduanya ditolak dengan pesan jelas | - |
 | T31 | F10 | Mahasiswa memanggil aksi hapus akun lewat Server Action langsung | Ditolak, tidak ada data terhapus | - |
