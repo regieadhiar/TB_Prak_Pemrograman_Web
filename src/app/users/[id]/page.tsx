@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { getCurrentUser } from "@/lib/session";
-import { getUserProfile } from "@/lib/queries/users";
+import { PROFILE_PAGE_SIZE, getUserEmail, getUserProfile } from "@/lib/queries/users";
+import { REPUTATION_POINTS } from "@/lib/reputation";
 import { avatarTone, formatMonthYear, formatRelativeTime, formatYear, initials } from "@/lib/format";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
+import { Pagination } from "@/components/Pagination";
 import { ButtonLink, EmptyState, PageBreadcrumb, TagPill } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -12,13 +14,23 @@ export const dynamic = "force-dynamic";
 
 type Profile = NonNullable<Awaited<ReturnType<typeof getUserProfile>>>;
 
-function reputationCaption(profile: Profile) {
+function reputationParts(profile: Profile) {
   const { pointsFromQuestionVotes, pointsFromAnswerVotes, pointsFromAccepted } = profile.reputationBreakdown;
   const parts: string[] = [];
-  if (pointsFromQuestionVotes > 0) parts.push(`+${pointsFromQuestionVotes} upvote pertanyaan`);
-  if (pointsFromAnswerVotes > 0) parts.push(`+${pointsFromAnswerVotes} upvote jawaban`);
-  if (pointsFromAccepted > 0) parts.push(`+${pointsFromAccepted} jawaban diterima`);
-  return parts.length > 0 ? parts.join(" · ") : "Belum ada poin";
+  if (pointsFromAccepted > 0) parts.push(`${pointsFromAccepted} jawaban diterima`);
+  if (pointsFromAnswerVotes > 0) parts.push(`${pointsFromAnswerVotes} upvote jawaban`);
+  if (pointsFromQuestionVotes > 0) parts.push(`${pointsFromQuestionVotes} upvote pertanyaan`);
+  return parts;
+}
+
+function reputationFormula(profile: Profile) {
+  const parts = reputationParts(profile);
+  return parts.length > 0 ? `${profile.reputation} = ${parts.join(" + ")}` : "Belum ada poin reputasi";
+}
+
+function reputationCaption(profile: Profile) {
+  const parts = reputationParts(profile);
+  return parts.length > 0 ? `= ${parts.join(" + ")}` : "Belum ada poin";
 }
 
 function answerPreview(body: string) {
@@ -35,21 +47,56 @@ export default async function ProfilePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; page?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const userId = Number(id);
   if (!Number.isInteger(userId) || userId <= 0) notFound();
 
-  const [profile, viewer] = await Promise.all([getUserProfile(userId), getCurrentUser()]);
+  const viewer = await getCurrentUser();
+  const [profile, ownerEmail] = await Promise.all([
+    getUserProfile(userId, {
+      tab: sp.tab === "answers" ? "answers" : "questions",
+      page: Number(sp.page),
+    }),
+    viewer?.id === userId ? getUserEmail(userId) : Promise.resolve(null),
+  ]);
   if (!profile) notFound();
 
   const isOwner = viewer?.id === profile.id;
-  const tab = sp.tab === "answers" ? "answers" : "questions";
+  const tab = profile.tab;
   const roleLabel = profile.role === "ADMIN" ? "Admin Forum" : "Mahasiswa";
   const avatarClass = avatarTone(profile.id);
   const bioText = profile.bio?.trim() || "Belum ada bio.";
-  const editUser = { id: profile.id, name: profile.name, bio: profile.bio, email: profile.email };
+  const editUser = { id: profile.id, name: profile.name, bio: profile.bio, email: ownerEmail ?? "" };
+  const formula = reputationFormula(profile);
+  const breakdownRows = [
+    {
+      label: "Upvote pertanyaan",
+      count: profile.reputationBreakdown.questionVotes,
+      unit: REPUTATION_POINTS.questionUpvote,
+      points: profile.reputationBreakdown.pointsFromQuestionVotes,
+    },
+    {
+      label: "Upvote jawaban",
+      count: profile.reputationBreakdown.answerVotes,
+      unit: REPUTATION_POINTS.answerUpvote,
+      points: profile.reputationBreakdown.pointsFromAnswerVotes,
+    },
+    {
+      label: "Jawaban diterima",
+      count: profile.reputationBreakdown.acceptedCount,
+      unit: REPUTATION_POINTS.acceptedAnswer,
+      points: profile.reputationBreakdown.pointsFromAccepted,
+    },
+  ];
+  const buildProfileHref = (nextTab: "questions" | "answers", page = 1) => {
+    const params = new URLSearchParams();
+    if (nextTab === "answers") params.set("tab", "answers");
+    if (page > 1) params.set("page", String(page));
+    const query = params.toString();
+    return `/users/${profile.id}${query ? `?${query}` : ""}`;
+  };
 
   const badge = isOwner ? (
     <span className="inline-flex h-5 items-center rounded-[6px] border border-[#E0E7FF] bg-accent px-2.5 text-[9px] font-semibold text-[#4338CA] lg:h-[22px] lg:rounded-[11px] lg:px-3">
@@ -93,8 +140,8 @@ export default async function ProfilePage({
                 </h1>
                 <p className="mt-1 text-[10.5px] leading-[13px] text-muted-foreground">{roleLabel}</p>
                 <div className="mt-1.5">{badge}</div>
-                {isOwner && (
-                  <p className="mt-1.5 text-[10px] leading-[12px] text-muted-foreground">{profile.email}</p>
+                {isOwner && ownerEmail && (
+                  <p className="mt-1.5 text-[10px] leading-[12px] text-muted-foreground">{ownerEmail}</p>
                 )}
               </div>
             </div>
@@ -120,7 +167,12 @@ export default async function ProfilePage({
 
             <div className="mt-4 grid grid-cols-3 divide-x divide-border rounded-[12px] border border-border bg-card py-3">
               <div className="px-2 text-center">
-                <p className="text-[18px] leading-[22px] font-bold text-foreground">{profile.reputation}</p>
+                <p
+                  className="text-[18px] leading-[22px] font-bold text-foreground"
+                  title={formula}
+                >
+                  {profile.reputation}
+                </p>
                 <p className="mt-1.5 text-[9.5px] leading-[11px] text-muted-foreground">Reputasi</p>
               </div>
               <div className="px-2 text-center">
@@ -132,6 +184,13 @@ export default async function ProfilePage({
                 <p className="mt-1.5 text-[9.5px] leading-[11px] text-muted-foreground">Jawaban</p>
               </div>
             </div>
+
+            <p
+              className="mt-2 text-center text-[10px] leading-[14px] text-muted-foreground"
+              title={formula}
+            >
+              {formula}
+            </p>
 
             {isOwner && (
               <p className="mt-3.5 text-[11.5px] leading-[18px] text-[#475569]">{bioText}</p>
@@ -161,7 +220,7 @@ export default async function ProfilePage({
             <div className="mt-2 h-px w-full bg-divider" />
 
             <p className="mt-4 text-[11px] leading-[13px] font-medium text-muted-foreground">Reputasi</p>
-            <div className="mt-1 flex flex-wrap items-end gap-x-2 gap-y-1">
+            <div className="mt-1 flex flex-wrap items-end gap-x-2 gap-y-1" title={formula}>
               <span className="text-[34px] leading-[41px] font-bold tracking-[-1px] text-primary">
                 {profile.reputation}
               </span>
@@ -169,6 +228,30 @@ export default async function ProfilePage({
                 {reputationCaption(profile)}
               </span>
             </div>
+
+            <dl
+              aria-label="Rincian reputasi"
+              className="mt-3 space-y-1.5 rounded-[10px] border border-border bg-[#FCFCFD] px-3 py-2.5 text-[11px] leading-[15px]"
+            >
+              {breakdownRows.map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {row.label}{" "}
+                    <span className="text-faint">
+                      ({row.count} × {row.unit})
+                    </span>
+                  </dt>
+                  <dd
+                    className={cn(
+                      "font-semibold tabular-nums",
+                      row.points > 0 ? "text-foreground" : "text-faint"
+                    )}
+                  >
+                    +{row.points}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
             <dl className="mt-3.5 space-y-3 text-[12px] leading-[15px]">
               <div className="flex items-center justify-between gap-3">
@@ -187,8 +270,8 @@ export default async function ProfilePage({
 
             <div className="mt-4 h-px w-full bg-divider" />
             <p className="mt-3 text-[11px] leading-[13px] text-muted-foreground">
-              {isOwner
-                ? `${profile.email} · sejak ${formatYear(profile.createdAt)}`
+              {isOwner && ownerEmail
+                ? `${ownerEmail} · sejak ${formatYear(profile.createdAt)}`
                 : `Bergabung sejak ${formatYear(profile.createdAt)}`}
             </p>
 
@@ -208,7 +291,7 @@ export default async function ProfilePage({
         <div className="mt-6 min-w-0 lg:mt-0 lg:pt-1">
           <div className="flex items-center gap-8 border-b border-border lg:gap-9">
             <Link
-              href={`/users/${profile.id}`}
+              href={buildProfileHref("questions")}
               aria-current={tab === "questions" ? "page" : undefined}
               className={cn(
                 "relative px-[5px] pb-2.5 text-[12px] leading-[15px] transition-colors lg:text-[14px] lg:leading-[17px]",
@@ -220,7 +303,7 @@ export default async function ProfilePage({
               Pertanyaan ({profile.stats.questions})
             </Link>
             <Link
-              href={`/users/${profile.id}?tab=answers`}
+              href={buildProfileHref("answers")}
               aria-current={tab === "answers" ? "page" : undefined}
               className={cn(
                 "relative px-[5px] pb-2.5 text-[12px] leading-[15px] transition-colors lg:text-[14px] lg:leading-[17px]",
@@ -235,7 +318,8 @@ export default async function ProfilePage({
 
           {tab === "questions" ? (
             profile.questions.length > 0 ? (
-              <ul className="mt-4 space-y-3 lg:mt-5">
+              <>
+                <ul className="mt-4 space-y-3 lg:mt-5">
                 {profile.questions.map((question) => (
                   <li key={question.id}>
                     <article className="flex items-start gap-3 rounded-[12px] border border-border bg-card p-3.5 transition hover:border-brand-border hover:shadow-card lg:min-h-[100px] lg:items-center lg:gap-0 lg:px-4 lg:py-4 lg:shadow-card">
@@ -282,7 +366,16 @@ export default async function ProfilePage({
                     </article>
                   </li>
                 ))}
-              </ul>
+                </ul>
+                <Pagination
+                  page={profile.page}
+                  pages={profile.pages}
+                  total={profile.total}
+                  pageSize={PROFILE_PAGE_SIZE}
+                  itemLabel="pertanyaan"
+                  buildHref={(page) => buildProfileHref("questions", page)}
+                />
+              </>
             ) : (
               <EmptyState
                 className="mt-4 lg:mt-5"
@@ -331,6 +424,14 @@ export default async function ProfilePage({
                   </li>
                 ))}
               </ul>
+              <Pagination
+                page={profile.page}
+                pages={profile.pages}
+                total={profile.total}
+                pageSize={PROFILE_PAGE_SIZE}
+                itemLabel="jawaban"
+                buildHref={(page) => buildProfileHref("answers", page)}
+              />
             </>
           ) : (
             <EmptyState

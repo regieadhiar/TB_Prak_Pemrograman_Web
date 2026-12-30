@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/session";
-import { getUserProfile } from "@/lib/queries/users";
+import { getUserEmail, getUserProfile } from "@/lib/queries/users";
 import { ProfileForm } from "@/components/ProfileForm";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function EditProfilePage({
   if (!viewer) redirect("/login");
   if (viewer.id !== userId) redirect(`/users/${userId}`);
 
-  const profile = await getUserProfile(userId);
+  const [profile, email] = await Promise.all([getUserProfile(userId), getUserEmail(userId)]);
   if (!profile) notFound();
 
   return (
@@ -36,7 +36,7 @@ export default async function EditProfilePage({
             id: profile.id,
             name: profile.name,
             bio: profile.bio,
-            email: profile.email,
+            email: email ?? "",
           }}
           variant="page"
           cancelHref={`/users/${profile.id}`}

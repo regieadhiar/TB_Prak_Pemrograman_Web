@@ -30,12 +30,14 @@ export function Pagination({
   total,
   pageSize,
   buildHref,
+  itemLabel = "pertanyaan",
 }: {
   page: number;
   pages: number;
   total: number;
   pageSize: number;
   buildHref: (page: number) => string;
+  itemLabel?: string;
 }) {
   const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
@@ -80,7 +82,7 @@ export function Pagination({
 
       <div className="mt-6 hidden flex-col-reverse gap-4 sm:flex sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] text-muted-foreground">
-          Menampilkan {start}–{end} dari {total} pertanyaan
+          Menampilkan {start}–{end} dari {total} {itemLabel}
         </p>
         <nav aria-label="Paginasi" className="flex items-center gap-1.5">
           {page > 1 ? (

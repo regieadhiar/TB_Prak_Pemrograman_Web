@@ -65,6 +65,7 @@ Seed juga mengisi 5 tag, 16 pertanyaan, 29 jawaban, dan 92 vote. Akun ini hanya 
 | --- | --- |
 | `npm run dev` | Menjalankan mode pengembangan |
 | `npm run build` | Build produksi |
+| `npm test` | Menjalankan unit test (perhitungan reputasi) |
 | `npx prisma migrate dev` | Menjalankan migrasi lokal |
 | `npx prisma db seed` | Mengisi data awal |
 
