@@ -150,20 +150,75 @@ SESSION_SECRET="ganti-dengan-teks-acak-minimal-32-karakter"
 
 Buat `SESSION_SECRET` yang kuat dengan `openssl rand -base64 32`.
 
+### src/lib/database.ts
+
+Adapter `@prisma/adapter-mariadb` meneruskan connection string apa adanya ke driver, sehingga parameter `sslaccept`/`sslmode` diabaikan. Akibatnya koneksi ke database yang mewajibkan TLS (TiDB Cloud, PlanetScale) gagal dengan `P2039: pool failed to retrieve a connection from pool`. Karena itu URL diterjemahkan sendiri oleh `src/lib/database.ts`:
+
+```ts
+import mariadb, { type Pool, type PoolConfig } from "mariadb";
+
+const VERIFY_MODES = new Set(["strict", "verify-ca", "verify-full", "verify_identity"]);
+
+export function createDatabasePool(connectionString: string): Pool {
+  return mariadb.createPool(createDatabaseConfig(connectionString));
+}
+
+export function createDatabaseConfig(connectionString: string): PoolConfig {
+  const url = new URL(connectionString);
+  const mode = (
+    url.searchParams.get("sslaccept") ??
+    url.searchParams.get("sslmode") ??
+    url.searchParams.get("ssl")
+  )?.toLowerCase();
+  const requiresTls = mode !== undefined && mode !== "disable" && mode !== "false" && mode !== "0";
+
+  const config: PoolConfig = {
+    host: url.hostname,
+    port: Number(url.port || 3306),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: decodeURIComponent(url.pathname.replace(/^\//, "")) || undefined,
+    connectionLimit: 5,
+    connectTimeout: 15_000,
+    prepareCacheLength: 0,
+  };
+  if (requiresTls) config.ssl = { rejectUnauthorized: VERIFY_MODES.has(mode) };
+
+  return config;
+}
+```
+
+Kode lengkapnya (beserta validasi protokol, `connectionLimit`, dan `connectTimeout` dari URL) ada di `src/lib/database.ts`.
+
+Package `mariadb` dikunci di `3.5.4` agar sama persis dengan versi yang dipakai `@prisma/adapter-mariadb`, sehingga tipe `Pool` tidak bentrok dan tidak ada dua salinan driver di `node_modules`.
+
 ### src/lib/prisma.ts
 
 ```ts
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { createDatabasePool } from "@/lib/database";
+import { getDatabaseUrl } from "@/lib/env";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
+const adapter = new PrismaMariaDb(createDatabasePool(getDatabaseUrl()));
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 ```
 
-Jika koneksi ke MySQL 8 gagal dengan pesan pool timeout, [panduan Prisma dengan MySQL ini](https://villagesql.com/docs/guides/mysql-with-prisma) menyarankan `?allowPublicKeyRetrieval=true` di URL, khusus untuk lokal.
+`prisma/seed.ts` memakai helper yang sama, jadi perilaku koneksi konsisten antara aplikasi, migrasi, dan seed.
+
+### Koneksi lokal dan cloud
+
+| Lingkungan | `DATABASE_URL` | TLS |
+| --- | --- | --- |
+| Lokal (XAMPP/FlyEnv/MariaDB) | `mysql://root:@localhost:3306/forum_kuliah` | Tidak aktif |
+| Cloud (TiDB Cloud, PlanetScale, Aiven) | `mysql://user:pass@host:4000/forum_kuliah?sslaccept=strict` | Aktif dengan verifikasi sertifikat |
+
+Tanpa parameter SSL, koneksi berjalan plain seperti lokal, sehingga satu file `.env.example` bisa dipakai di dua lingkungan. Untuk cloud yang memakai sertifikat self-signed, ganti menjadi `?sslaccept=accept_invalid_certs`.
+
+Jika koneksi ke MySQL 8 lokal gagal dengan pesan pool timeout, [panduan Prisma dengan MySQL ini](https://villagesql.com/docs/guides/mysql-with-prisma) menyarankan `?allowPublicKeyRetrieval=true` di URL, khusus untuk lokal.
 
 ### prisma/seed.ts
 

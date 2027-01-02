@@ -2,9 +2,12 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { createDatabasePool } from "../src/lib/database";
+
+const pool = createDatabasePool(process.env.DATABASE_URL!);
 
 const prisma = new PrismaClient({
-  adapter: new PrismaMariaDb(process.env.DATABASE_URL!),
+  adapter: new PrismaMariaDb(pool),
 });
 
 const NOW = Date.now();
@@ -584,4 +587,8 @@ main()
     console.error(e);
     process.exit(1);
   })
-  .finally(() => prisma.$disconnect());
+  .finally(async () => {
+    await prisma.$disconnect();
+    // Pool dibuat di luar adapter, jadi harus ditutup manual agar proses tidak menggantung.
+    await pool.end();
+  });
